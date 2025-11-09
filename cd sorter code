@@ -1,0 +1,115 @@
+"""
+CD Collection Manager
+A simple program to manage and sort CD collections by artist name.
+"""
+
+import json
+import os
+
+DATA_FILE = "cds.json"
+
+
+def load_cds():
+    """Load CD collection from JSON file."""
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, 'r') as f:
+                return json.load(f)
+        except json.JSONDecodeError:
+            print("Warning: Could not read data file. Starting with empty collection.")
+            return []
+    return []
+
+
+def save_cds(cds):
+    """Save CD collection to JSON file."""
+    with open(DATA_FILE, 'w') as f:
+        json.dump(cds, f, indent=2)
+
+
+def add_cd(cds):
+    """Add a new CD to the collection."""
+    print("\n--- Add New CD ---")
+    artist = input("Artist name: ").strip()
+    if not artist:
+        print("Artist name cannot be empty!")
+        return
+    
+    album = input("Album title: ").strip()
+    if not album:
+        print("Album title cannot be empty!")
+        return
+    
+    year = input("Year (optional): ").strip()
+    
+    cd = {
+        "artist": artist,
+        "album": album,
+        "year": year if year else "Unknown"
+    }
+    
+    cds.append(cd)
+    save_cds(cds)
+    print(f"\n✓ Added: {artist} - {album}")
+
+
+def display_sorted_cds(cds):
+    """Display all CDs sorted by artist name."""
+    if not cds:
+        print("\nYour CD collection is empty!")
+        print("Use option 1 to add CDs to your collection.")
+        return
+    
+    sorted_cds = sorted(cds, key=lambda x: x['artist'].lower())
+    
+    print("\n" + "=" * 70)
+    print("CD COLLECTION - SORTED BY ARTIST")
+    print("=" * 70)
+    print(f"{'ARTIST':<30} {'ALBUM':<30} {'YEAR':<10}")
+    print("-" * 70)
+    
+    for cd in sorted_cds:
+        artist = cd['artist'][:29]
+        album = cd['album'][:29]
+        year = cd['year']
+        print(f"{artist:<30} {album:<30} {year:<10}")
+    
+    print("=" * 70)
+    print(f"Total CDs: {len(cds)}\n")
+
+
+def display_menu():
+    """Display the main menu."""
+    print("\n" + "=" * 40)
+    print("CD COLLECTION MANAGER")
+    print("=" * 40)
+    print("1. Add CD")
+    print("2. View Collection (sorted by artist)")
+    print("3. Exit")
+    print("=" * 40)
+
+
+def main():
+    """Main program loop."""
+    cds = load_cds()
+    
+    print("\nWelcome to CD Collection Manager!")
+    
+    while True:
+        display_menu()
+        choice = input("Enter your choice (1-3): ").strip()
+        
+        if choice == "1":
+            add_cd(cds)
+        elif choice == "2":
+            display_sorted_cds(cds)
+        elif choice == "3":
+            print("\nThank you for using CD Collection Manager!")
+            print("Your collection has been saved.\n")
+            break
+        else:
+            print("\nInvalid choice! Please enter 1, 2, or 3.")
+
+
+if __name__ == "__main__":
+    main()
